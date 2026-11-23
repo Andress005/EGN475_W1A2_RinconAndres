@@ -7,6 +7,17 @@
 <h1>Add New Menu Item</h1>
 <p>Enter the information for the new café menu item.</p>
 
+{% if errors %}
+    <article>
+        <strong>Please correct the following errors:</strong>
+        <ul>
+            {% for error in errors %}
+                <li>{{ error }}</li>
+            {% endfor %}
+        </ul>
+    </article>
+{% endif %}
+
 <form method="POST">
 
     <label for="name">Item Name</label>
@@ -14,22 +25,20 @@
         type="text"
         id="name"
         name="name"
+        value="{{ values.get('name', '') }}"
         required
     >
 
     <label for="category">Category</label>
     <select id="category" name="category" required>
         <option value="">Select a category</option>
-        <option value="Food">Food</option>
-        <option value="Drinks">Drinks</option>
-        <option value="Pastries">Pastries</option>
+        <option value="Food" {% if values.get('category') == 'Food' %}selected{% endif %}>Food</option>
+        <option value="Drinks" {% if values.get('category') == 'Drinks' %}selected{% endif %}>Drinks</option>
+        <option value="Pastries" {% if values.get('category') == 'Pastries' %}selected{% endif %}>Pastries</option>
     </select>
 
     <label for="description">Description</label>
-    <textarea
-        id="description"
-        name="description"
-    ></textarea>
+    <textarea id="description" name="description">{{ values.get('description', '') }}</textarea>
 
     <label for="price">Price ($)</label>
     <input
@@ -37,7 +46,9 @@
         id="price"
         name="price"
         min="0.01"
+        max="50"
         step="0.01"
+        value="{{ values.get('price', '') }}"
         required
     >
 
@@ -49,3 +60,4 @@
     <a href="{{ url_for('menu_admin') }}">Back to Menu Administration</a>
 </p>
 {% endblock %}
+
