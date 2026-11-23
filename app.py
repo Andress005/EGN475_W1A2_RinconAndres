@@ -1,9 +1,14 @@
 
 import os
-from flask import Flask, render_template, abort, request, redirect, url_for
+from flask import Flask, render_template, abort, request, redirect, url_for, flash
 import db
 
 app = Flask(__name__)
+
+app.secret_key = os.environ.get(
+    "SECRET_KEY",
+    "dev-secret-key-change-before-deployment"
+)
 
 # SQLite database configuration
 app.config["DATABASE"] = os.path.join(
@@ -15,7 +20,28 @@ os.makedirs(app.instance_path, exist_ok=True)
 
 # Register database helpers
 db.init_app(app)
+def validate_menu_item(form):
+    errors = []
 
+    name = form.get("name", "").strip()
+    category = form.get("category", "").strip()
+    price = form.get("price", type=float)
+
+    allowed_categories = ["Food", "Drinks", "Pastries"]
+
+    if not name:
+        errors.append("Menu item name is required.")
+
+    if category not in allowed_categories:
+        errors.append("Please select a valid category.")
+
+    if price is None or price <= 0 or price > 50:
+        errors.append("Price must be greater than $0 and at most $50.")
+
+    if len(name) > 50:
+        errors.append("Menu item name cannot exceed 50 characters.")
+
+    return errors
 # Sample menu data
 SAMPLE_ITEMS = [
     {
@@ -220,21 +246,21 @@ def menu_admin():
 @app.route("/admin/menu/new", methods=["GET", "POST"])
 def new_menu_item():
     if request.method == "POST":
+        errors = validate_menu_item(request.form)
+
         name = request.form.get("name", "").strip()
         category = request.form.get("category", "").strip()
         description = request.form.get("description", "").strip()
-        price = request.form.get("price", "").strip()
+        price = request.form.get("price", type=float)
 
-        if not name:
-            abort(400, description="Menu item name is required.")
+        if errors:
+            return render_template(
+                "new-menu-item.html",
+                errors=errors,
+                values=request.form
+            )
 
-        try:
-            price_cents = round(float(price) * 100)
-        except ValueError:
-            abort(400, description="Enter a valid price.")
-
-        if price_cents <= 0:
-            abort(400, description="Price must be greater than zero.")
+        price_cents = round(price * 100)
 
         database = db.get_db()
 
@@ -249,8 +275,66 @@ def new_menu_item():
 
         database.commit()
 
+        flash("Menu item added successfully.", "success")
         return redirect(url_for("menu_admin"))
 
-    return render_template("new-menu-item.html")
+    return render_template(
+        "new-menu-item.html",
+        errors=[],
+        values={}
+    )
+
+@app.route("/admin/menu/<int:item_id>/edit", methods=["GET", "POST"])
+def edit_menu_item(item_id):
+    database = db.get_db()
+
+    item = database.execute(
+        "SELECT * FROM menu_items WHERE id = ?",
+        (item_id,)
+    ).fetchone()
+
+    if item is None:
+        abort(404, description="Menu item not found.")
+
+    if request.method == "POST":
+        errors = validate_menu_item(request.form)
+
+        name = request.form.get("name", "").strip()
+        category = request.form.get("category", "").strip()
+        description = request.form.get("description", "").strip()
+        price = request.form.get("price", type=float)
+
+        if errors:
+            values = request.form
+            return render_template(
+                "edit-menu-item.html",
+                item=item,
+                errors=errors,
+                values=values
+            )
+
+        price_cents = round(price * 100)
+
+        database.execute(
+            """
+            UPDATE menu_items
+            SET name = ?, category = ?, description = ?, price_cents = ?
+            WHERE id = ?
+            """,
+            (name, category, description, price_cents, item_id)
+        )
+
+        database.commit()
+
+        flash("Menu item updated successfully.", "success")
+        return redirect(url_for("menu_admin"))
+
+    return render_template(
+        "edit-menu-item.html",
+        item=item,
+        errors=[],
+        values={}
+    )
+
 if __name__ == "__main__":
     app.run(debug=True)

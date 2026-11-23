@@ -34,7 +34,9 @@
                 {{ "Available" if item.available else "Unavailable" }}
             </td>
             <td>
-                <button type="button">Update</button>
+                <a href="{{ url_for('edit_menu_item', item_id=item.id) }}" role="button">
+                    Update
+                </a>
             </td>
         </tr>
         {% endfor %}

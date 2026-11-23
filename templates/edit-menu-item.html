@@ -1,0 +1,62 @@
+
+{% extends "base.html" %}
+
+{% block title %}Edit Menu Item | Café Calle Ocho{% endblock %}
+
+{% block content %}
+<h1>Edit Menu Item</h1>
+<p>Update the information for this menu item.</p>
+
+{% if errors %}
+    <article>
+        <strong>Please correct the following errors:</strong>
+        <ul>
+            {% for error in errors %}
+                <li>{{ error }}</li>
+            {% endfor %}
+        </ul>
+    </article>
+{% endif %}
+
+<form method="POST">
+
+    <label for="name">Item Name</label>
+    <input
+        type="text"
+        id="name"
+        name="name"
+        value="{{ values.get('name', item.name) }}"
+        required
+    >
+
+    <label for="category">Category</label>
+    <select id="category" name="category" required>
+        <option value="">Select a category</option>
+        <option value="Food" {% if values.get('category', item.category) == 'Food' %}selected{% endif %}>Food</option>
+        <option value="Drinks" {% if values.get('category', item.category) == 'Drinks' %}selected{% endif %}>Drinks</option>
+        <option value="Pastries" {% if values.get('category', item.category) == 'Pastries' %}selected{% endif %}>Pastries</option>
+    </select>
+
+    <label for="description">Description</label>
+    <textarea id="description" name="description">{{ values.get('description', item.description or '') }}</textarea>
+
+    <label for="price">Price ($)</label>
+    <input
+        type="number"
+        id="price"
+        name="price"
+        min="0.01"
+        max="50"
+        step="0.01"
+        value="{{ values.get('price', '%.2f'|format(item.price_cents / 100)) }}"
+        required
+    >
+
+    <button type="submit">Save Changes</button>
+
+</form>
+
+<p>
+    <a href="{{ url_for('menu_admin') }}">Back to Menu Administration</a>
+</p>
+{% endblock %}
