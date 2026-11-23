@@ -336,5 +336,48 @@ def edit_menu_item(item_id):
         values={}
     )
 
+@app.route("/admin/menu/<int:item_id>/delete", methods=["POST"])
+def delete_menu_item(item_id):
+    database = db.get_db()
+
+    item = database.execute(
+        "SELECT * FROM menu_items WHERE id = ?",
+        (item_id,)
+    ).fetchone()
+
+    if item is None:
+        abort(404, description="Menu item not found.")
+
+    ordered_item = database.execute(
+        """
+        SELECT id
+        FROM order_items
+        WHERE menu_item_id = ?
+        LIMIT 1
+        """,
+        (item_id,)
+    ).fetchone()
+
+    if ordered_item:
+        database.execute(
+            "UPDATE menu_items SET available = 0 WHERE id = ?",
+            (item_id,)
+        )
+        flash(
+            "This item has been ordered before, so it was marked unavailable instead of deleted.",
+            "warning"
+        )
+    else:
+        database.execute(
+            "DELETE FROM menu_items WHERE id = ?",
+            (item_id,)
+        )
+        flash("Menu item deleted successfully.", "success")
+
+    database.commit()
+
+    return redirect(url_for("menu_admin"))
+
+
 if __name__ == "__main__":
     app.run(debug=True)
