@@ -8,20 +8,23 @@
     <h1>Order Confirmed!</h1>
     <p>Thank you for ordering from Café Calle Ocho.</p>
 
-    <h2>Order #1001</h2>
+    <h2>Order #{{ order.id }}</h2>
 
-    <p><strong>Customer:</strong> Alex Rodriguez</p>
-    <p><strong>Order Total:</strong> $17.00</p>
-    <p><strong>Order Status:</strong> Preparing</p>
+    <p><strong>Customer:</strong> {{ order.customer_name }}</p>
+    <p><strong>Order Total:</strong> ${{ "%.2f"|format(order.total_cents / 100) }}</p>
+    <p><strong>Order Status:</strong> {{ order.status }}</p>
     <p><strong>Estimated Preparation:</strong> 15–20 minutes</p>
 
     <hr>
 
     <h3>Items Ordered</h3>
     <ul>
-        <li>1 × Café con Leche – $3.50</li>
-        <li>2 × Guava Pastelito – $5.00</li>
-        <li>1 × Cuban Sandwich – $8.50</li>
+        {% for item in order_items %}
+            <li>
+                {{ item.quantity }} × {{ item.name }} –
+                ${{ "%.2f"|format(item.price_cents * item.quantity / 100) }}
+            </li>
+        {% endfor %}
     </ul>
 
     <a href="{{ url_for('orders') }}" role="button">

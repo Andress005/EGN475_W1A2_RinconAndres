@@ -7,48 +7,109 @@
 <h1>Your Order</h1>
 <p>Review your items before submitting your order.</p>
 
-<table>
-    <thead>
-        <tr>
-            <th>Item</th>
-            <th>Quantity</th>
-            <th>Price</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for item in order_items %}
-        <tr>
-            <td>{{ item.name }}</td>
-            <td>{{ item.quantity }}</td>
-            <td>${{ "%.2f"|format(item.price_cents * item.quantity / 100) }}</td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
+{% if errors %}
+    <article>
+        <strong>Please correct the following errors:</strong>
+        <ul>
+            {% for error in errors %}
+                <li>{{ error }}</li>
+            {% endfor %}
+        </ul>
+    </article>
+{% endif %}
 
-<form>
+<form method="POST" action="{{ url_for('new_order') }}">
+
+    <table>
+        <thead>
+            <tr>
+                <th>Item</th>
+                <th>Quantity</th>
+                <th>Price</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for item in order_items %}
+            <tr>
+                <td>{{ item.name }}</td>
+                <td>
+                    <input
+                        type="number"
+                        name="quantity-{{ loop.index0 }}"
+                        class="quantity-input"
+                        data-price="{{ item.price_cents }}"
+                        min="1"
+                        max="20"
+                        step="1"
+                        value="{{ quantities.get(loop.index0|string, item.quantity|string) }}"
+                        required
+                    >
+                </td>
+                <td>${{ "%.2f"|format(item.price_cents * item.quantity / 100) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
     <label for="customer-name">Customer Name</label>
-    <input type="text" id="customer-name" name="customer-name"
-           value="{{ customer }}" required>
+    <input
+        type="text"
+        id="customer-name"
+        name="customer-name"
+        value="{{ customer }}"
+        required
+    >
 
     <label for="instructions">Special Instructions</label>
-    <textarea id="instructions" name="instructions"
-              placeholder="Any special requests?"></textarea>
+    <textarea
+        id="instructions"
+        name="instructions"
+        placeholder="Any special requests?"
+    >{{ instructions }}</textarea>
+
+    <article>
+        <h3>Order Summary</h3>
+        <p>Subtotal: $<span id="subtotal">{{ "%.2f"|format(total_cents / 100) }}
+        </span></p>
+        <h3>Total: $<span id="total">{{ "%.2f"|format(total_cents / 100) }}</span>
+        </h3>
+    </article>
+
+    <button type="submit">Submit Order</button>
+
 </form>
 
-<article>
-    <h3>Order Summary</h3>
-    <p>Subtotal: ${{ "%.2f"|format(total_cents / 100) }}</p>
-    <h3>Total: ${{ "%.2f"|format(total_cents / 100) }}</h3>
-</article>
-
-<div class="grid">
+<p>
     <a href="{{ url_for('menu') }}" role="button" class="secondary">
         Back to Menu
     </a>
+</p>
 
-    <a href="{{ url_for('confirmation') }}" role="button">
-        Submit Order
-    </a>
-</div>
+<script>
+    const quantityInputs = document.querySelectorAll(".quantity-input");
+
+    function updateTotal() {
+        let totalCents = 0;
+
+        quantityInputs.forEach(input => {
+            const quantity = Number(input.value) || 0;
+            const price = Number(input.dataset.price);
+
+            totalCents += quantity * price;
+        });
+
+        const total = (totalCents / 100).toFixed(2);
+
+        document.getElementById("subtotal").textContent = total;
+        document.getElementById("total").textContent = total;
+    }
+
+    quantityInputs.forEach(input => {
+        input.addEventListener("input", updateTotal);
+    });
+
+    updateTotal();
+</script>
+
 {% endblock %}

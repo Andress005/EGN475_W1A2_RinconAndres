@@ -190,18 +190,124 @@ def item_detail(item_id):
 
 
 # New order page
-@app.route("/order/new")
+
+
+# New order page
+@app.route("/order/new", methods=["GET", "POST"])
 def new_order():
+    errors = []
+    instructions = ""
+
+    quantities = {
+        str(index): str(item["quantity"])
+        for index, item in enumerate(SAMPLE_ORDER_ITEMS)
+    }
+
+    customer = "Alex Rodriguez"
+
+    if request.method == "POST":
+        customer = request.form.get("customer-name", "").strip()
+        instructions = request.form.get("instructions", "").strip()
+
+        if not customer:
+            errors.append("Customer name is required.")
+
+        for index, item in enumerate(SAMPLE_ORDER_ITEMS):
+            quantity = request.form.get(f"quantity-{index}", "")
+
+            try:
+                quantity_value = int(quantity)
+
+                if quantity_value < 1 or quantity_value > 20:
+                    errors.append(
+                        f"Quantity for {item['name']} must be between 1 and 20."
+                    )
+            except ValueError:
+                errors.append(
+                    f"Quantity for {item['name']} must be a whole number."
+                )
+
+            quantities[str(index)] = quantity
+
+        if not errors:
+            database = db.get_db()
+            database_items = []
+
+            # Find the matching menu item IDs in SQLite
+            for index, item in enumerate(SAMPLE_ORDER_ITEMS):
+                menu_item = database.execute(
+                    "SELECT id FROM menu_items WHERE name = ?",
+                    (item["name"],)
+                ).fetchone()
+
+                if menu_item is None:
+                    errors.append(
+                        f"{item['name']} could not be found in the menu."
+                    )
+                    break
+
+                database_items.append({
+                    "menu_item_id": menu_item["id"],
+                    "quantity": int(quantities[str(index)])
+                })
+
+            if not errors:
+                cursor = database.execute(
+                    """
+                    INSERT INTO orders (customer_name, status, notes)
+                    VALUES (?, ?, ?)
+                    """,
+                    (customer, "Received", instructions)
+                )
+
+                order_id = cursor.lastrowid
+
+                for item in database_items:
+                    database.execute(
+                        """
+                        INSERT INTO order_items
+                        (order_id, menu_item_id, quantity)
+                        VALUES (?, ?, ?)
+                        """,
+                        (
+                            order_id,
+                            item["menu_item_id"],
+                            item["quantity"]
+                        )
+                    )
+
+                database.commit()
+
+                flash("Order submitted successfully.", "success")
+                return redirect(
+                    url_for("confirmation", order_id=order_id)
+                )
+
+    order_items = []
+
+    for index, item in enumerate(SAMPLE_ORDER_ITEMS):
+        display_item = item.copy()
+
+        try:
+            display_item["quantity"] = int(quantities[str(index)])
+        except ValueError:
+            display_item["quantity"] = item["quantity"]
+
+        order_items.append(display_item)
+
     total_cents = sum(
         item["quantity"] * item["price_cents"]
-        for item in SAMPLE_ORDER_ITEMS
+        for item in order_items
     )
 
     return render_template(
         "order.html",
-        order_items=SAMPLE_ORDER_ITEMS,
-        customer="Alex Rodriguez",
-        total_cents=total_cents
+        order_items=order_items,
+        customer=customer,
+        total_cents=total_cents,
+        errors=errors,
+        quantities=quantities,
+        instructions=instructions
     )
 
 # Kitchen board
@@ -214,19 +320,102 @@ def kitchen():
 
 
 # Order history
+
 @app.route("/orders")
 def orders():
+    database = db.get_db()
+
+    orders = database.execute(
+        """
+        SELECT
+            orders.id,
+            orders.customer_name,
+            orders.created_at AS date,
+            orders.status,
+            SUM(menu_items.price_cents * order_items.quantity) AS total_cents
+        FROM orders
+        JOIN order_items ON orders.id = order_items.order_id
+        JOIN menu_items ON order_items.menu_item_id = menu_items.id
+        GROUP BY orders.id
+        ORDER BY orders.created_at DESC
+        """
+    ).fetchall()
+
+    order_history = []
+
+    for order in orders:
+        items = database.execute(
+            """
+            SELECT
+                menu_items.name,
+                order_items.quantity,
+                menu_items.price_cents
+            FROM order_items
+            JOIN menu_items ON order_items.menu_item_id = menu_items.id
+            WHERE order_items.order_id = ?
+            """,
+            (order["id"],)
+        ).fetchall()
+
+        order_history.append({
+            "id": order["id"],
+            "customer_name": order["customer_name"],
+            "date": order["date"],
+            "status": order["status"],
+            "total_cents": order["total_cents"],
+            "items": items
+        })
+
     return render_template(
         "history.html",
-        orders=SAMPLE_ORDERS
+        orders=order_history
     )
 
 
-# Order confirmation
-@app.route("/confirmation")
-def confirmation():
-    return render_template("confirmation.html")
 
+# Order confirmation
+@app.route("/confirmation/<int:order_id>")
+def confirmation(order_id):
+    database = db.get_db()
+
+    order = database.execute(
+        """
+        SELECT
+            orders.id,
+            orders.customer_name,
+            orders.status,
+            orders.created_at,
+            SUM(menu_items.price_cents * order_items.quantity) AS total_cents
+        FROM orders
+        JOIN order_items ON orders.id = order_items.order_id
+        JOIN menu_items ON order_items.menu_item_id = menu_items.id
+        WHERE orders.id = ?
+        GROUP BY orders.id
+        """,
+        (order_id,)
+    ).fetchone()
+
+    if order is None:
+        abort(404, description="Order not found.")
+
+    order_items = database.execute(
+        """
+        SELECT
+            menu_items.name,
+            order_items.quantity,
+            menu_items.price_cents
+        FROM order_items
+        JOIN menu_items ON order_items.menu_item_id = menu_items.id
+        WHERE order_items.order_id = ?
+        """,
+        (order_id,)
+    ).fetchall()
+
+    return render_template(
+        "confirmation.html",
+        order=order,
+        order_items=order_items
+    )
 
 # Menu administration
 @app.route("/menu-admin")

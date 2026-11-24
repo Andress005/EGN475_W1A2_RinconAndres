@@ -12,6 +12,7 @@
     <thead>
         <tr>
             <th>Order Number</th>
+            <th>Customer</th>
             <th>Date</th>
             <th>Items</th>
             <th>Total</th>
@@ -23,8 +24,14 @@
         {% for order in orders %}
         <tr>
             <td>#{{ "%04d"|format(order.id) }}</td>
+            <td>{{ order.customer_name }}</td>
             <td>{{ order.date }}</td>
-            <td>{{ order.items }}</td>
+            <td>
+                {% for item in order["items"] %}
+                    {{ item.name }} ({{ item.quantity }})
+                    {% if not loop.last %}, {% endif %}
+                {% endfor %}
+            </td>
             <td>
                 ${{ "%.2f"|format(order.total_cents / 100) }}
             </td>
