@@ -7,6 +7,12 @@
 
 <h1>{{ item.name }}</h1>
 
+<img
+    src="{{ url_for('static', filename='images/' + item.name|lower|replace(' ', '-')|replace('é', 'e') + '.jpg') }}"
+    alt="{{ item.name }}"
+    style="width: 100%; max-width: 500px; height: 300px; object-fit: cover; border-radius: 8px;"
+>
+
 <p><strong>Category:</strong> {{ item.category }}</p>
 
 <p>{{ item.description }}</p>

@@ -26,27 +26,31 @@
 
             {% for item in category_items %}
                 <article id="item-{{ item.id }}">
+
+                    <img
+                        src="{{ url_for('static', filename='images/' + item.name|lower|replace(' ', '-')|replace('é', 'e') + '.jpg') }}"
+                        alt="{{ item.name }}"
+                        style="width: 100%; max-width: 220px; height: 160px; object-fit: cover; border-radius: 8px;"
+                    >
+
                     <h3>{{ item.name }}</h3>
+
                     <p>{{ item.description }}</p>
 
                     <p>
-                        <strong>
-                            ${{ "%.2f"|format(item.price_cents / 100) }}
-                        </strong>
+                        <strong>${{ "%.2f"|format(item.price_cents / 100) }}</strong>
                     </p>
 
-                    <a href="{{ url_for('item_detail', item_id=item.id) }}"
-                       role="button">
+                    <a href="{{ url_for('item_detail', item_id=item.id) }}" role="button">
                         View Item
                     </a>
+
                 </article>
             {% endfor %}
         </section>
     {% endfor %}
 </section>
 
-<a href="{{ url_for('new_order') }}" role="button">
-    View Your Order
-</a>
+<a href="{{ url_for('new_order') }}" role="button">View Your Order</a>
 
 {% endblock %}
