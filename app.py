@@ -1,6 +1,11 @@
 
 import os
-from flask import Flask, render_template, abort, request, redirect, url_for, flash
+import hmac
+from functools import wraps
+from flask import (
+    Flask, render_template, abort, request,
+    redirect, url_for, flash, session
+)
 import db
 
 app = Flask(__name__)
@@ -20,6 +25,18 @@ os.makedirs(app.instance_path, exist_ok=True)
 
 # Register database helpers
 db.init_app(app)
+# Require admin authentication for protected routes
+def admin_required(view):
+    @wraps(view)
+    def wrapped_view(**kwargs):
+        if not session.get("is_admin"):
+            flash("Please log in as an administrator.", "warning")
+            return redirect(url_for("admin_login"))
+
+        return view(**kwargs)
+
+    return wrapped_view
+
 def validate_menu_item(form):
     errors = []
 
@@ -156,6 +173,47 @@ SAMPLE_ORDER_ITEMS = [
 def index():
     return render_template("index.html")
 
+# Admin login
+@app.route("/admin/login", methods=["GET", "POST"])
+def admin_login():
+    if session.get("is_admin"):
+        return redirect(url_for("menu_admin"))
+
+    if request.method == "POST":
+        username = request.form.get("username", "")
+        password = request.form.get("password", "")
+
+        admin_username = os.environ.get("ADMIN_USERNAME")
+        admin_password = os.environ.get("ADMIN_PASSWORD")
+
+        if not admin_username or not admin_password:
+            abort(
+                503,
+                description="Admin credentials are not configured."
+            )
+
+        if (
+            hmac.compare_digest(username, admin_username)
+            and hmac.compare_digest(password, admin_password)
+        ):
+            session.clear()
+            session["is_admin"] = True
+
+            flash("Welcome, administrator!", "success")
+            return redirect(url_for("menu_admin"))
+
+        flash("Invalid username or password.", "error")
+
+    return render_template("admin-login.html")
+
+
+# Admin logout
+@app.route("/admin/logout", methods=["POST"])
+def admin_logout():
+    session.clear()
+
+    flash("You have logged out successfully.", "success")
+    return redirect(url_for("index"))
 
 # Menu page
 @app.route("/menu")
@@ -419,6 +477,7 @@ def confirmation(order_id):
 
 # Menu administration
 @app.route("/menu-admin")
+@admin_required
 def menu_admin():
     database = db.get_db()
 
@@ -433,6 +492,7 @@ def menu_admin():
 
 
 @app.route("/admin/menu/new", methods=["GET", "POST"])
+@admin_required
 def new_menu_item():
     if request.method == "POST":
         errors = validate_menu_item(request.form)
@@ -474,6 +534,7 @@ def new_menu_item():
     )
 
 @app.route("/admin/menu/<int:item_id>/edit", methods=["GET", "POST"])
+@admin_required
 def edit_menu_item(item_id):
     database = db.get_db()
 
@@ -526,6 +587,7 @@ def edit_menu_item(item_id):
     )
 
 @app.route("/admin/menu/<int:item_id>/delete", methods=["POST"])
+@admin_required
 def delete_menu_item(item_id):
     database = db.get_db()
 

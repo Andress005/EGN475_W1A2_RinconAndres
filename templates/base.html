@@ -11,17 +11,26 @@
 
 <header class="container">
     <nav aria-label="Main navigation">
-        <ul>
-            <li><a href="{{ url_for('index') }}"><strong>Café Calle Ocho</strong></a></li>
-        </ul>
-        <ul>
-            <li><a href="{{ url_for('menu') }}">Menu</a></li>
-            <li><a href="{{ url_for('new_order') }}">Your Order</a></li>
-            <li><a href="{{ url_for('kitchen') }}">Kitchen</a></li>
-            <li><a href="{{ url_for('orders') }}">Order History</a></li>
-            <li><a href="{{ url_for('menu_admin') }}">Menu Admin</a></li>
-            <li><a href="{{ url_for('new_menu_item') }}">Add Menu Item</a></li>
-        </ul>
+        <
+<ul>
+    <li><a href="{{ url_for('menu') }}">Menu</a></li>
+    <li><a href="{{ url_for('new_order') }}">Your Order</a></li>
+
+    {% if session.get('is_admin') %}
+        <li><a href="{{ url_for('kitchen') }}">Kitchen</a></li>
+        <li><a href="{{ url_for('orders') }}">Order History</a></li>
+        <li><a href="{{ url_for('menu_admin') }}">Admin Menu</a></li>
+        <li><a href="{{ url_for('new_menu_item') }}">Add Menu Item</a></li>
+        <li>
+            <form method="POST" action="{{ url_for('admin_logout') }}">
+                <button type="submit">Logout</button>
+            </form>
+        </li>
+    {% else %}
+        <li><a href="{{ url_for('admin_login') }}">Admin Login</a></li>
+    {% endif %}
+</ul>
+
     </nav>
 </header>
 
