@@ -148,3 +148,41 @@ nav[aria-label="Menu categories"] a:hover {
     color: #FFFFFF;
     border-color: #A47750;
 }
+
+
+/* Responsive navigation for mobile screens */
+header nav {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+}
+
+header nav > ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: center;
+    width: 100%;
+    gap: 0.5rem 1rem;
+    margin: 0;
+    padding: 0;
+}
+
+header nav > ul:first-child {
+    border-bottom: 1px solid #D8C9B5;
+    padding-bottom: 0.75rem;
+}
+
+header nav > ul:last-child li {
+    margin: 0;
+}
+
+header nav > ul li form {
+    margin: 0;
+}
+
+header nav .brand {
+    font-size: 1.6rem;
+    white-space: normal;
+}
