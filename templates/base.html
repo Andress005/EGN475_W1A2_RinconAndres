@@ -4,50 +4,68 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>{% block title %}Café Calle Ocho{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;500;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
+
 <body>
 
 <header class="container">
     <nav aria-label="Main navigation">
-        <
-<ul>
-    <li><a href="{{ url_for('menu') }}">Menu</a></li>
-    <li><a href="{{ url_for('new_order') }}">Your Order</a></li>
+        <ul>
+            <li>
+                <a href="{{ url_for('menu') }}" class="brand">
+                    Café Calle Ocho
+                </a>
+            </li>
+        </ul>
 
-    {% if session.get('is_admin') %}
-        <li><a href="{{ url_for('kitchen') }}">Kitchen</a></li>
-        <li><a href="{{ url_for('orders') }}">Order History</a></li>
-        <li><a href="{{ url_for('menu_admin') }}">Admin Menu</a></li>
-        <li><a href="{{ url_for('new_menu_item') }}">Add Menu Item</a></li>
-        <li>
-            <form method="POST" action="{{ url_for('admin_logout') }}">
-                <button type="submit">Logout</button>
-            </form>
-        </li>
-    {% else %}
-        <li><a href="{{ url_for('admin_login') }}">Admin Login</a></li>
-    {% endif %}
-</ul>
+        <ul>
+            <li><a href="{{ url_for('menu') }}">Menu</a></li>
+            <li><a href="{{ url_for('new_order') }}">Your Order</a></li>
 
+            {% if session.get('is_admin') %}
+                <li><a href="{{ url_for('kitchen') }}">Kitchen</a></li>
+                <li><a href="{{ url_for('orders') }}">Order History</a></li>
+                <li><a href="{{ url_for('menu_admin') }}">Admin Menu</a></li>
+                <li><a href="{{ url_for('new_menu_item') }}">Add Menu Item</a></li>
+                <li>
+                    <form method="POST" action="{{ url_for('admin_logout') }}">
+                        <button type="submit" class="logout-button">Logout</button>
+                    </form>
+                </li>
+            {% else %}
+                <li><a href="{{ url_for('admin_login') }}">Admin Login</a></li>
+            {% endif %}
+        </ul>
     </nav>
 </header>
 
 <main class="container">
 
     {% for message in get_flashed_messages() %}
-        <article>
+        <article class="flash-message">
             {{ message }}
         </article>
     {% endfor %}
 
     {% block content %}{% endblock %}
+
 </main>
 
 <footer class="container">
     <hr>
     <p>Café Calle Ocho | Miami, Florida</p>
+    <small>Authentic flavors. A taste of Cuba.</small>
 </footer>
 
 </body>

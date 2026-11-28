@@ -1,0 +1,150 @@
+
+:root {
+    --pico-background-color: #EDE3D1;
+    --pico-color: #594332;
+    --pico-primary: #A47750;
+    --pico-primary-hover: #805A3C;
+    --pico-primary-focus: rgba(164, 119, 80, 0.25);
+    --pico-primary-inverse: #FFFFFF;
+    --pico-card-background-color: #FAF7F0;
+    --pico-muted-color: #806F5F;
+    --pico-border-color: #D8C9B5;
+    --pico-form-element-background-color: #FAF7F0;
+    --pico-form-element-border-color: #D8C9B5;
+    --pico-form-element-color: #594332;
+}
+
+body {
+    background-color: #EDE3D1;
+    color: #594332;
+    font-family: 'Lato', sans-serif;
+}
+
+h1, h2, h3, h4, .brand {
+    font-family: 'Playfair Display', serif;
+    color: #594332;
+}
+
+h1 {
+    font-size: 2.6rem;
+    margin-bottom: 1rem;
+}
+
+h2 {
+    margin-top: 2rem;
+}
+
+header.container {
+    padding-top: 1rem;
+}
+
+header nav {
+    border-bottom: 1px solid #D8C9B5;
+    padding-bottom: 1rem;
+}
+
+.brand {
+    font-size: 1.5rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+header nav a {
+    color: #594332;
+}
+
+header nav a:hover {
+    color: #A47750;
+}
+
+header nav ul li form {
+    margin-bottom: 0;
+}
+
+.logout-button {
+    padding: 0.5rem 1rem;
+    margin-bottom: 0;
+    background-color: #A47750;
+    border-color: #A47750;
+}
+
+main.container {
+    padding-top: 2.5rem;
+    padding-bottom: 3rem;
+    min-height: 70vh;
+}
+
+article {
+    background-color: #FAF7F0;
+    border: 1px solid #D8C9B5;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 3px 12px rgba(89, 67, 50, 0.05);
+}
+
+article img {
+    border-radius: 8px;
+}
+
+button,
+[role="button"] {
+    background-color: #A47750;
+    border-color: #A47750;
+    color: #FFFFFF;
+}
+
+button:hover,
+[role="button"]:hover {
+    background-color: #805A3C;
+    border-color: #805A3C;
+}
+
+input,
+select,
+textarea {
+    background-color: #FAF7F0;
+}
+
+.flash-message {
+    border-left: 4px solid #A47750;
+}
+
+footer {
+    padding-bottom: 2rem;
+    color: #806F5F;
+}
+
+footer hr {
+    border-color: #D8C9B5;
+}
+/* Darker and more readable description text */
+p,
+article p,
+small {
+    color: #493729;
+}
+/* Menu category navigation */
+nav[aria-label="Menu categories"] ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding: 0;
+    list-style: none;
+}
+
+nav[aria-label="Menu categories"] a {
+    display: inline-block;
+    background-color: #FAF7F0;
+    color: #594332;
+    border: 1px solid #D8C9B5;
+    border-radius: 8px;
+    padding: 0.55rem 1rem;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+nav[aria-label="Menu categories"] a:hover {
+    background-color: #A47750;
+    color: #FFFFFF;
+    border-color: #A47750;
+}
