@@ -20,34 +20,42 @@
 <body>
 
 <header class="container">
-    <nav aria-label="Main navigation">
-        <ul>
-            <li>
-                <a href="{{ url_for('menu') }}" class="brand">
-                    Café Calle Ocho
-                </a>
-            </li>
-        </ul>
 
-        <ul>
-            <li><a href="{{ url_for('menu') }}">Menu</a></li>
-            <li><a href="{{ url_for('new_order') }}">Your Order</a></li>
+<nav aria-label="Main navigation">
+    <ul>
+        <li>
+            <a href="{{ url_for('menu') }}" class="brand">
+                Café Calle Ocho
+            </a>
+        </li>
+    </ul>
 
-            {% if session.get('is_admin') %}
+    <ul>
+        <li><a href="{{ url_for('menu') }}">Menu</a></li>
+
+        {% if g.user %}
+            {% if g.user['role'] == 'staff' %}
                 <li><a href="{{ url_for('kitchen') }}">Kitchen</a></li>
-                <li><a href="{{ url_for('orders') }}">Order History</a></li>
-                <li><a href="{{ url_for('menu_admin') }}">Admin Menu</a></li>
+                <li><a href="{{ url_for('orders') }}">My Orders</a></li>
+                <li><a href="{{ url_for('menu_admin') }}">Menu Admin</a></li>
                 <li><a href="{{ url_for('new_menu_item') }}">Add Menu Item</a></li>
-                <li>
-                    <form method="POST" action="{{ url_for('admin_logout') }}">
-                        <button type="submit" class="logout-button">Logout</button>
-                    </form>
-                </li>
             {% else %}
-                <li><a href="{{ url_for('admin_login') }}">Admin Login</a></li>
+                <li><a href="{{ url_for('new_order') }}">Place Order</a></li>
+                <li><a href="{{ url_for('orders') }}">My Orders</a></li>
             {% endif %}
-        </ul>
-    </nav>
+
+            <li>
+                <form method="POST" action="{{ url_for('logout') }}">
+                    <button type="submit" class="logout-button">Logout</button>
+                </form>
+            </li>
+        {% else %}
+            <li><a href="{{ url_for('login') }}">Login</a></li>
+            <li><a href="{{ url_for('register') }}">Register</a></li>
+        {% endif %}
+    </ul>
+</nav>
+
 </header>
 
 <main class="container">
