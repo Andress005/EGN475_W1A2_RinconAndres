@@ -186,3 +186,29 @@ header nav .brand {
     font-size: 1.6rem;
     white-space: normal;
 }
+/* Café Calle Ocho - Menu Administration Table */
+.menu-admin-table {
+    background-color: #FAF7F0;
+    color: #594332;
+    border: 1px solid #D8C9B5;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.menu-admin-table thead th {
+    background-color: #EDE3D1;
+    color: #594332;
+    border-bottom: 2px solid #D8C9B5;
+}
+
+.menu-admin-table tbody tr,
+.menu-admin-table tbody td {
+    background-color: #FAF7F0 !important;
+    color: #594332;
+    border-color: #D8C9B5;
+}
+
+.menu-admin-table tbody tr:hover td {
+    background-color: #F2E8D9 !important;
+}
+
