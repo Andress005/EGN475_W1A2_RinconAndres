@@ -5,12 +5,12 @@ DROP TABLE IF EXISTS orders;
 DROP TABLE IF EXISTS menu_items;
 DROP TABLE IF EXISTS users;
 
--- Staff users
+-- Users: customers and staff
 CREATE TABLE users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    username TEXT NOT NULL UNIQUE,
+    username TEXT UNIQUE NOT NULL,
     password_hash TEXT NOT NULL,
-    role TEXT NOT NULL DEFAULT 'staff'
+    role TEXT NOT NULL CHECK (role IN ('customer', 'staff'))
 );
 
 -- Café menu items
@@ -26,22 +26,19 @@ CREATE TABLE menu_items (
 -- Customer orders
 CREATE TABLE orders (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id INTEGER,
+    user_id INTEGER REFERENCES users(id),
     customer_name TEXT NOT NULL,
     status TEXT NOT NULL DEFAULT 'Pending',
     notes TEXT,
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES users(id)
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 -- Items belonging to each order
 CREATE TABLE order_items (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    order_id INTEGER NOT NULL,
-    menu_item_id INTEGER NOT NULL,
-    quantity INTEGER NOT NULL DEFAULT 1,
-    FOREIGN KEY (order_id) REFERENCES orders(id),
-    FOREIGN KEY (menu_item_id) REFERENCES menu_items(id)
+    order_id INTEGER NOT NULL REFERENCES orders(id),
+    menu_item_id INTEGER NOT NULL REFERENCES menu_items(id),
+    quantity INTEGER NOT NULL DEFAULT 1
 );
 
 -- Seed menu items
