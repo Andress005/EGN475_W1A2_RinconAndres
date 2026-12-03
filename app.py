@@ -1,19 +1,23 @@
-
 import os
-import hmac
+import sqlite3
 from functools import wraps
+
 from flask import (
     Flask, render_template, abort, request,
-    redirect, url_for, flash, session
+    redirect, url_for, flash, session, g
 )
+
+from werkzeug.security import (
+    generate_password_hash,
+    check_password_hash
+)
+
 import db
 
 app = Flask(__name__)
 
-app.secret_key = os.environ.get(
-    "SECRET_KEY",
-    "dev-secret-key-change-before-deployment"
-)
+app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev")
+
 
 # SQLite database configuration
 app.config["DATABASE"] = os.path.join(
@@ -25,17 +29,45 @@ os.makedirs(app.instance_path, exist_ok=True)
 
 # Register database helpers
 db.init_app(app)
-# Require admin authentication for protected routes
-def admin_required(view):
+
+# Load the logged-in user before each request
+@app.before_request
+def load_logged_in_user():
+    user_id = session.get("user_id")
+
+    if user_id is None:
+        g.user = None
+    else:
+        g.user = db.get_db().execute(
+            "SELECT * FROM users WHERE id = ?",
+            (user_id,)
+        ).fetchone()
+
+
+# Require users to be logged in
+def login_required(view):
     @wraps(view)
     def wrapped_view(**kwargs):
-        if not session.get("is_admin"):
-            flash("Please log in as an administrator.", "warning")
-            return redirect(url_for("admin_login"))
+        if g.user is None:
+            flash("Please log in to access this page.", "warning")
+            return redirect(url_for("login"))
 
         return view(**kwargs)
 
     return wrapped_view
+
+
+# Require staff access
+def staff_required(view):
+    @wraps(view)
+    def wrapped_view(**kwargs):
+        if g.user["role"] != "staff":
+            abort(403)
+
+        return view(**kwargs)
+
+    return wrapped_view
+
 
 def validate_menu_item(form):
     errors = []
@@ -173,43 +205,89 @@ SAMPLE_ORDER_ITEMS = [
 def index():
     return render_template("index.html")
 
-# Admin login
-@app.route("/admin/login", methods=["GET", "POST"])
-def admin_login():
-    if session.get("is_admin"):
-        return redirect(url_for("menu_admin"))
-
+## Customer registration
+@app.route("/register", methods=["GET", "POST"])
+def register():
     if request.method == "POST":
-        username = request.form.get("username", "")
+        username = request.form.get("username", "").strip()
         password = request.form.get("password", "")
 
-        admin_username = os.environ.get("ADMIN_USERNAME")
-        admin_password = os.environ.get("ADMIN_PASSWORD")
+        errors = []
 
-        if not admin_username or not admin_password:
-            abort(
-                503,
-                description="Admin credentials are not configured."
+        if not username:
+            errors.append("Username is required.")
+        elif len(username) < 8:
+            errors.append("Username must be at least 8 characters long.")
+
+        if len(password) < 8:
+            errors.append("Password must be at least 8 characters long.")
+
+        if errors:
+            return render_template(
+                "register.html",
+                errors=errors,
+                username=username
             )
 
-        if (
-            hmac.compare_digest(username, admin_username)
-            and hmac.compare_digest(password, admin_password)
+        database = db.get_db()
+
+        try:
+            database.execute(
+                """
+                INSERT INTO users (username, password_hash, role)
+                VALUES (?, ?, 'customer')
+                """,
+                (username, generate_password_hash(password))
+            )
+            database.commit()
+
+        except sqlite3.IntegrityError:
+            errors.append("That username is already taken.")
+            return render_template(
+                "register.html",
+                errors=errors,
+                username=username
+            )
+
+        flash("Registration successful. You can now log in.", "success")
+        return redirect(url_for("login"))
+
+    return render_template("register.html", errors=[], username="")
+
+
+# User login
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+
+        user = db.get_db().execute(
+            "SELECT * FROM users WHERE username = ?",
+            (username,)
+        ).fetchone()
+
+        if user is None or not check_password_hash(
+            user["password_hash"], password
         ):
+            flash("Invalid username or password.", "error")
+        else:
             session.clear()
-            session["is_admin"] = True
+            session["user_id"] = user["id"]
 
-            flash("Welcome, administrator!", "success")
-            return redirect(url_for("menu_admin"))
+            flash("You have logged in successfully.", "success")
 
-        flash("Invalid username or password.", "error")
+            if user["role"] == "staff":
+                return redirect(url_for("menu_admin"))
 
-    return render_template("admin-login.html")
+            return redirect(url_for("index"))
+
+    return render_template("login.html")
 
 
-# Admin logout
-@app.route("/admin/logout", methods=["POST"])
-def admin_logout():
+# User logout
+@app.route("/logout", methods=["POST"])
+def logout():
     session.clear()
 
     flash("You have logged out successfully.", "success")
@@ -252,6 +330,7 @@ def item_detail(item_id):
 
 # New order page
 @app.route("/order/new", methods=["GET", "POST"])
+@login_required
 def new_order():
     errors = []
     instructions = ""
@@ -261,7 +340,7 @@ def new_order():
         for index, item in enumerate(SAMPLE_ORDER_ITEMS)
     }
 
-    customer = "Alex Rodriguez"
+    customer = g.user["username"]
 
     if request.method == "POST":
         customer = request.form.get("customer-name", "").strip()
@@ -312,10 +391,10 @@ def new_order():
             if not errors:
                 cursor = database.execute(
                     """
-                    INSERT INTO orders (customer_name, status, notes)
-                    VALUES (?, ?, ?)
+                    INSERT INTO orders (user_id, customer_name, status, notes)
+                    VALUES (?, ?, ?, ?)
                     """,
-                    (customer, "Received", instructions)
+                    (g.user["id"], customer, "Received", instructions)
                 )
 
                 order_id = cursor.lastrowid
@@ -370,6 +449,8 @@ def new_order():
 
 # Kitchen board
 @app.route("/kitchen")
+@login_required
+@staff_required
 def kitchen():
     return render_template(
         "kitchen.html",
@@ -380,6 +461,7 @@ def kitchen():
 # Order history
 
 @app.route("/orders")
+@login_required
 def orders():
     database = db.get_db()
 
@@ -394,9 +476,11 @@ def orders():
         FROM orders
         JOIN order_items ON orders.id = order_items.order_id
         JOIN menu_items ON order_items.menu_item_id = menu_items.id
+        WHERE orders.user_id = ?
         GROUP BY orders.id
         ORDER BY orders.created_at DESC
-        """
+        """,
+        (g.user["id"],)
     ).fetchall()
 
     order_history = []
@@ -433,6 +517,7 @@ def orders():
 
 # Order confirmation
 @app.route("/confirmation/<int:order_id>")
+@login_required
 def confirmation(order_id):
     database = db.get_db()
 
@@ -447,10 +532,10 @@ def confirmation(order_id):
         FROM orders
         JOIN order_items ON orders.id = order_items.order_id
         JOIN menu_items ON order_items.menu_item_id = menu_items.id
-        WHERE orders.id = ?
+        WHERE orders.id = ? AND orders.user_id = ?
         GROUP BY orders.id
         """,
-        (order_id,)
+        (order_id, g.user["id"])
     ).fetchone()
 
     if order is None:
@@ -477,7 +562,8 @@ def confirmation(order_id):
 
 # Menu administration
 @app.route("/menu-admin")
-@admin_required
+@login_required
+@staff_required
 def menu_admin():
     database = db.get_db()
 
@@ -492,7 +578,8 @@ def menu_admin():
 
 
 @app.route("/admin/menu/new", methods=["GET", "POST"])
-@admin_required
+@login_required
+@staff_required
 def new_menu_item():
     if request.method == "POST":
         errors = validate_menu_item(request.form)
@@ -534,7 +621,8 @@ def new_menu_item():
     )
 
 @app.route("/admin/menu/<int:item_id>/edit", methods=["GET", "POST"])
-@admin_required
+@login_required
+@staff_required
 def edit_menu_item(item_id):
     database = db.get_db()
 
@@ -587,7 +675,8 @@ def edit_menu_item(item_id):
     )
 
 @app.route("/admin/menu/<int:item_id>/delete", methods=["POST"])
-@admin_required
+@login_required
+@staff_required
 def delete_menu_item(item_id):
     database = db.get_db()
 
@@ -632,3 +721,7 @@ def delete_menu_item(item_id):
 
 if __name__ == "__main__":
     app.run(debug=True)
+
+@app.errorhandler(404)
+def page_not_found(error):
+    return render_template("404.html"), 404
