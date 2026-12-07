@@ -244,3 +244,25 @@ header nav .brand {
     padding: 0.25rem 0.5rem;
     border-radius: 5px;
 }
+/* Customer Order History - Status Badges */
+table .order-status {
+    display: inline-block;
+    padding: 0.35rem 0.75rem;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    border: 1px solid #D8C9B5 !important;
+    background: #F2E8D9 !important;
+    color: #594332 !important;
+}
+
+table .order-status.status-preparing {
+    background: #E8D8C3 !important;
+    color: #594332 !important;
+}
+
+table .order-status.status-ready,
+table .order-status.status-completed {
+    background: #DCE8D5 !important;
+    color: #35513A !important;
+}

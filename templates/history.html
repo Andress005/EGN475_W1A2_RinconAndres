@@ -35,7 +35,11 @@
             <td>
                 ${{ "%.2f"|format(order.total_cents / 100) }}
             </td>
-            <td>{{ order.status }}</td>
+            <td>
+                <strong style="display: inline-block; padding: 6px 12px; border-radius: 6px; background-color: #F2E8D9; color: #594332;">
+                    {{ order.status }}
+                </strong>
+            </td>
         </tr>
         {% endfor %}
     </tbody>
