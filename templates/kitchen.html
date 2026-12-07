@@ -6,14 +6,16 @@
 {% block content %}
 
 <h1>Kitchen Board</h1>
-<p>Incoming customer orders and preparation status.</p>
+<p>Incoming customer orders, organized by priority and time received.</p>
 
-<table>
+{% if orders %}
+<table class="kitchen-table">
     <thead>
         <tr>
             <th>Order</th>
             <th>Customer</th>
             <th>Items</th>
+            <th>Date Received</th>
             <th>Status</th>
             <th>Action</th>
         </tr>
@@ -25,22 +27,32 @@
             <td>#{{ order.id }}</td>
             <td>{{ order.customer }}</td>
             <td>{{ order.items }}</td>
+            <td>{{ order.created_at }}</td>
             <td>
                 <mark>{{ order.status }}</mark>
             </td>
             <td>
-                {% if order.status == "Pending" %}
-                    <button>Start Order</button>
+                {% if order.status in ["Received", "Pending"] %}
+                <form method="POST"
+                      action="{{ url_for('update_order_status', order_id=order.id) }}">
+                    <button type="submit">Start Order</button>
+                </form>
                 {% elif order.status == "Preparing" %}
-                    <button class="secondary">Mark Ready</button>
+                <form method="POST"
+                      action="{{ url_for('update_order_status', order_id=order.id) }}">
+                    <button type="submit">Mark Ready</button>
+                </form>
                 {% else %}
-                    <button class="secondary">Completed</button>
+                <span>Completed</span>
                 {% endif %}
             </td>
         </tr>
         {% endfor %}
     </tbody>
 </table>
+{% else %}
+<p>There are currently no customer orders.</p>
+{% endif %}
 
 <a href="{{ url_for('menu_admin') }}" role="button">
     Manage Menu

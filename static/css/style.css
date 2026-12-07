@@ -212,3 +212,35 @@ header nav .brand {
     background-color: #F2E8D9 !important;
 }
 
+/* Café Calle Ocho - Kitchen Board Table */
+.kitchen-table {
+    background-color: #FAF7F0;
+    color: #594332;
+    border: 1px solid #D8C9B5;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.kitchen-table thead th {
+    background-color: #EDE3D1;
+    color: #594332;
+    border-bottom: 2px solid #D8C9B5;
+}
+
+.kitchen-table tbody tr,
+.kitchen-table tbody td {
+    background-color: #FAF7F0 !important;
+    color: #594332;
+    border-color: #D8C9B5;
+}
+
+.kitchen-table tbody tr:hover td {
+    background-color: #F2E8D9 !important;
+}
+
+.kitchen-table mark {
+    background-color: #EDE3D1;
+    color: #594332;
+    padding: 0.25rem 0.5rem;
+    border-radius: 5px;
+}

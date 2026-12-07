@@ -447,15 +447,74 @@ def new_order():
         instructions=instructions
     )
 
+
 # Kitchen board
 @app.route("/kitchen")
 @login_required
 @staff_required
 def kitchen():
-    return render_template(
-        "kitchen.html",
-        orders=SAMPLE_KITCHEN_ORDERS
+    database = db.get_db()
+
+    orders = database.execute(
+        """
+        SELECT
+            orders.id,
+            orders.customer_name AS customer,
+            orders.status,
+            orders.created_at,
+            GROUP_CONCAT(
+                order_items.quantity || ' x ' || menu_items.name,
+                ', '
+            ) AS items
+        FROM orders
+        JOIN order_items ON orders.id = order_items.order_id
+        JOIN menu_items ON order_items.menu_item_id = menu_items.id
+        GROUP BY orders.id
+        ORDER BY
+            CASE
+                WHEN orders.status IN ('Received', 'Pending') THEN 0
+                WHEN orders.status = 'Preparing' THEN 1
+                ELSE 2
+            END,
+            orders.created_at ASC
+        """
+    ).fetchall()
+
+    return render_template("kitchen.html", orders=orders)
+
+
+# Update kitchen order status
+@app.route("/kitchen/<int:order_id>/status", methods=["POST"])
+@login_required
+@staff_required
+def update_order_status(order_id):
+    database = db.get_db()
+
+    order = database.execute(
+        "SELECT status FROM orders WHERE id = ?",
+        (order_id,)
+    ).fetchone()
+
+    if order is None:
+        abort(404)
+
+    if order["status"] in ("Received", "Pending"):
+        new_status = "Preparing"
+    elif order["status"] == "Preparing":
+        new_status = "Ready"
+    else:
+        flash("This order is already ready.", "info")
+        return redirect(url_for("kitchen"))
+
+    database.execute(
+        "UPDATE orders SET status = ? WHERE id = ?",
+        (new_status, order_id)
     )
+    database.commit()
+
+    flash(f"Order #{order_id} updated to {new_status}.", "success")
+
+    return redirect(url_for("kitchen"))
 
 
 # Order history
