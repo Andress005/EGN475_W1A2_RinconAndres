@@ -4,8 +4,9 @@
 {% block title %}Your Order | Café Calle Ocho{% endblock %}
 
 {% block content %}
+
 <h1>Your Order</h1>
-<p>Review your items before submitting your order.</p>
+<p>Choose the items you would like to order.</p>
 
 {% if errors %}
     <article>
@@ -36,17 +37,19 @@
                 <td>
                     <input
                         type="number"
-                        name="quantity-{{ loop.index0 }}"
+                        name="quantity-{{ item.id }}"
                         class="quantity-input"
                         data-price="{{ item.price_cents }}"
-                        min="1"
+                        min="0"
                         max="20"
                         step="1"
-                        value="{{ quantities.get(loop.index0|string, item.quantity|string) }}"
+                        value="{{ quantities.get(item.id|string, '0') }}"
                         required
                     >
                 </td>
-                <td>${{ "%.2f"|format(item.price_cents * item.quantity / 100) }}</td>
+                <td>
+                    ${{ "%.2f"|format(item.price_cents * (item.quantity|int) / 100) }}
+                </td>
             </tr>
             {% endfor %}
         </tbody>
@@ -70,9 +73,11 @@
 
     <article>
         <h3>Order Summary</h3>
-        <p>Subtotal: $<span id="subtotal">{{ "%.2f"|format(total_cents / 100) }}
-        </span></p>
-        <h3>Total: $<span id="total">{{ "%.2f"|format(total_cents / 100) }}</span>
+        <p>
+            Subtotal: $<span id="subtotal">{{ "%.2f"|format(total_cents / 100) }}</span>
+        </p>
+        <h3>
+            Total: $<span id="total">{{ "%.2f"|format(total_cents / 100) }}</span>
         </h3>
     </article>
 

@@ -1,19 +1,24 @@
 
-def test_home_page_loads(client):
-    response = client.get("/")
-
-    assert response.status_code == 200
+import db
 
 
-def test_menu_page_loads(client):
-    response = client.get("/menu")
+def get_menu_item_ids(client):
+    # Retrieve available menu item IDs from the test database.
+    with client.application.app_context():
+        items = db.get_db().execute(
+            """
+            SELECT id
+            FROM menu_items
+            WHERE available = 1
+            ORDER BY id
+            """
+        ).fetchall()
 
-    assert response.status_code == 200
+    return [item["id"] for item in items]
 
 
-def test_customer_can_create_order(client):
-    # Log in as a customer
-    client.post(
+def login_as_customer(client):
+    return client.post(
         "/login",
         data={
             "username": "testcustomer",
@@ -21,15 +26,39 @@ def test_customer_can_create_order(client):
         }
     )
 
-    # Submit a valid order
+
+def login_as_staff(client):
+    return client.post(
+        "/login",
+        data={
+            "username": "teststaff",
+            "password": "test-pass"
+        }
+    )
+
+
+def test_home_page_loads(client):
+    response = client.get("/")
+    assert response.status_code == 200
+
+
+def test_menu_page_loads(client):
+    response = client.get("/menu")
+    assert response.status_code == 200
+
+
+def test_customer_can_create_order(client):
+    login_as_customer(client)
+
+    item_ids = get_menu_item_ids(client)
+    assert item_ids, "The test database should contain menu items."
+
     response = client.post(
         "/order/new",
         data={
             "customer-name": "Test Customer",
             "instructions": "No onions",
-            "quantity-0": "1",
-            "quantity-1": "2",
-            "quantity-2": "1"
+            f"quantity-{item_ids[0]}": "1"
         }
     )
 
@@ -38,45 +67,29 @@ def test_customer_can_create_order(client):
 
 
 def test_staff_can_access_kitchen(client):
-    # Log in as a staff member
-    client.post(
-        "/login",
-        data={
-            "username": "teststaff",
-            "password": "test-pass"
-        }
-    )
+    login_as_staff(client)
 
     response = client.get("/kitchen")
-
     assert response.status_code == 200
 
 
 def test_customer_cannot_access_kitchen(client):
-    # A customer should not have access to staff pages.
-    client.post(
-        "/login",
-        data={
-            "username": "testcustomer",
-            "password": "test-pass"
-        }
-    )
+    login_as_customer(client)
 
     response = client.get("/kitchen")
-
     assert response.status_code == 403
 
 
 def test_logged_out_user_cannot_create_order(client):
-    # Users must log in before creating an order.
+    item_ids = get_menu_item_ids(client)
+    assert item_ids
+
     response = client.post(
         "/order/new",
         data={
             "customer-name": "Test Customer",
             "instructions": "",
-            "quantity-0": "1",
-            "quantity-1": "1",
-            "quantity-2": "1"
+            f"quantity-{item_ids[0]}": "1"
         }
     )
 
@@ -85,23 +98,17 @@ def test_logged_out_user_cannot_create_order(client):
 
 
 def test_order_rejects_blank_customer_name(client):
-    # A customer name containing only spaces should be rejected.
-    client.post(
-        "/login",
-        data={
-            "username": "testcustomer",
-            "password": "test-pass"
-        }
-    )
+    login_as_customer(client)
+
+    item_ids = get_menu_item_ids(client)
+    assert item_ids
 
     response = client.post(
         "/order/new",
         data={
             "customer-name": "   ",
             "instructions": "",
-            "quantity-0": "1",
-            "quantity-1": "1",
-            "quantity-2": "1"
+            f"quantity-{item_ids[0]}": "1"
         }
     )
 
@@ -110,25 +117,19 @@ def test_order_rejects_blank_customer_name(client):
 
 
 def test_order_rejects_quantity_above_limit(client):
-    # The maximum permitted quantity is 20.
-    client.post(
-        "/login",
-        data={
-            "username": "testcustomer",
-            "password": "test-pass"
-        }
-    )
+    login_as_customer(client)
+
+    item_ids = get_menu_item_ids(client)
+    assert item_ids
 
     response = client.post(
         "/order/new",
         data={
             "customer-name": "Test Customer",
             "instructions": "",
-            "quantity-0": "21",
-            "quantity-1": "1",
-            "quantity-2": "1"
+            f"quantity-{item_ids[0]}": "21"
         }
     )
 
     assert response.status_code == 200
-    assert b"between 1 and 20" in response.data
+    assert b"between 0 and 20" in response.data

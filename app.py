@@ -329,7 +329,127 @@ def item_detail(item_id):
 
 
 # New order page
+
+
 @app.route("/order/new", methods=["GET", "POST"])
+@login_required
+def new_order():
+    errors = []
+    instructions = ""
+
+    database = db.get_db()
+
+    menu_items = database.execute(
+        """
+        SELECT id, name, price_cents
+        FROM menu_items
+        WHERE available = 1
+        ORDER BY name
+        """
+    ).fetchall()
+
+    quantities = {
+        str(item["id"]): "0"
+        for item in menu_items
+    }
+
+    customer = g.user["username"]
+
+    if request.method == "POST":
+        customer = request.form.get("customer-name", "").strip()
+        instructions = request.form.get("instructions", "").strip()
+
+        if not customer:
+            errors.append("Customer name is required.")
+
+        selected_items = []
+
+        for item in menu_items:
+            item_id = str(item["id"])
+            quantity = request.form.get(f"quantity-{item_id}", "0")
+            quantities[item_id] = quantity
+
+            try:
+                quantity_value = int(quantity)
+
+                if quantity_value < 0 or quantity_value > 20:
+                    errors.append(
+                        f"Quantity for {item['name']} must be between 0 and 20."
+                    )
+                elif quantity_value > 0:
+                    selected_items.append({
+                        "menu_item_id": item["id"],
+                        "name": item["name"],
+                        "quantity": quantity_value,
+                        "price_cents": item["price_cents"]
+                    })
+
+            except (ValueError, TypeError):
+                errors.append(
+                    f"Quantity for {item['name']} must be a whole number."
+                )
+
+        if not selected_items and not errors:
+            errors.append("Please select at least one menu item.")
+
+        if not errors:
+            cursor = database.execute(
+                """
+                INSERT INTO orders (user_id, customer_name, status, notes)
+                VALUES (?, ?, ?, ?)
+                """,
+                (g.user["id"], customer, "Received", instructions)
+            )
+
+            order_id = cursor.lastrowid
+
+            for item in selected_items:
+                database.execute(
+                    """
+                    INSERT INTO order_items
+                    (order_id, menu_item_id, quantity)
+                    VALUES (?, ?, ?)
+                    """,
+                    (
+                        order_id,
+                        item["menu_item_id"],
+                        item["quantity"]
+                    )
+                )
+
+            database.commit()
+
+            flash("Order submitted successfully.", "success")
+
+            return redirect(
+                url_for("confirmation", order_id=order_id)
+            )
+
+    order_items = []
+
+    for item in menu_items:
+        display_item = dict(item)
+        display_item["quantity"] = quantities.get(
+            str(item["id"]), "0"
+        )
+        order_items.append(display_item)
+
+    total_cents = sum(
+        int(item["quantity"]) * item["price_cents"]
+        for item in order_items
+        if item["quantity"].isdigit()
+    )
+
+    return render_template(
+        "order.html",
+        order_items=order_items,
+        customer=customer,
+        total_cents=total_cents,
+        errors=errors,
+        quantities=quantities,
+        instructions=instructions
+    )
+
 @login_required
 def new_order():
     errors = []
@@ -779,7 +899,7 @@ def delete_menu_item(item_id):
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(host="0.0.0.0", port=5000, debug=True)
 
 @app.errorhandler(404)
 def page_not_found(error):
