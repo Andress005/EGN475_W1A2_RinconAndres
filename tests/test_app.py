@@ -151,3 +151,24 @@ def test_order_rejects_non_numeric_quantity(client):
 
     assert response.status_code == 200
     assert b"must be a whole number" in response.data
+
+
+def test_order_page_shows_all_available_menu_items(client):
+    login_as_customer(client)
+
+    with client.application.app_context():
+        items = db.get_db().execute(
+            """
+            SELECT name
+            FROM menu_items
+            WHERE available = 1
+            """
+        ).fetchall()
+
+    response = client.get("/order/new")
+
+    assert response.status_code == 200
+
+    for item in items:
+        assert item["name"].encode() in response.data
+
