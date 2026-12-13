@@ -133,3 +133,21 @@ def test_order_rejects_quantity_above_limit(client):
 
     assert response.status_code == 200
     assert b"between 0 and 20" in response.data
+
+def test_order_rejects_non_numeric_quantity(client):
+    login_as_customer(client)
+
+    item_ids = get_menu_item_ids(client)
+    assert item_ids
+
+    response = client.post(
+        "/order/new",
+        data={
+            "customer-name": "Test Customer",
+            "instructions": "",
+            f"quantity-{item_ids[0]}": "abc"
+        }
+    )
+
+    assert response.status_code == 200
+    assert b"must be a whole number" in response.data
