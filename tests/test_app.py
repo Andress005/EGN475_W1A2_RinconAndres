@@ -172,3 +172,21 @@ def test_order_page_shows_all_available_menu_items(client):
     for item in items:
         assert item["name"].encode() in response.data
 
+
+def test_order_rejects_customer_name_over_100_characters(client):
+    login_as_customer(client)
+    item_ids = get_menu_item_ids(client)
+    assert item_ids
+
+    response = client.post(
+        "/order/new",
+        data={
+            "customer-name": "A" * 101,
+            "instructions": "",
+            f"quantity-{item_ids[0]}": "1"
+        }
+    )
+
+    assert response.status_code == 200
+    assert b"Customer name cannot exceed 100 characters." in response.data
+

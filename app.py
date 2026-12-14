@@ -362,6 +362,9 @@ def new_order():
         if not customer:
             errors.append("Customer name is required.")
 
+        if len(customer) > 100:
+            errors.append("Customer name cannot exceed 100 characters.")
+
         selected_items = []
 
         for item in menu_items:
