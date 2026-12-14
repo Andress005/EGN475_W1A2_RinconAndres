@@ -1,3 +1,4 @@
+import math
 import os
 import sqlite3
 from functools import wraps
@@ -69,6 +70,7 @@ def staff_required(view):
     return wrapped_view
 
 
+
 def validate_menu_item(form):
     errors = []
 
@@ -84,13 +86,19 @@ def validate_menu_item(form):
     if category not in allowed_categories:
         errors.append("Please select a valid category.")
 
-    if price is None or price <= 0 or price > 50:
-        errors.append("Price must be greater than $0 and at most $50.")
+    if (
+        price is None
+        or not math.isfinite(price)
+        or price < 0.01
+        or price > 50
+    ):
+        errors.append("Price must be at least $0.01 and at most $50.")
 
     if len(name) > 50:
         errors.append("Menu item name cannot exceed 50 characters.")
 
     return errors
+
 # Sample menu data
 SAMPLE_ITEMS = [
     {

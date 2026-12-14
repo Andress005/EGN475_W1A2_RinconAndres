@@ -190,3 +190,37 @@ def test_order_rejects_customer_name_over_100_characters(client):
     assert response.status_code == 200
     assert b"Customer name cannot exceed 100 characters." in response.data
 
+
+def test_menu_item_rejects_nan_price(client):
+    login_as_staff(client)
+
+    response = client.post(
+        "/admin/menu/new",
+        data={
+            "name": "Invalid Price Item",
+            "category": "Food",
+            "description": "Test item",
+            "price": "nan"
+        }
+    )
+
+    assert response.status_code == 200
+    assert b"Price must be at least $0.01" in response.data
+
+
+def test_menu_item_rejects_price_below_one_cent(client):
+    login_as_staff(client)
+
+    response = client.post(
+        "/admin/menu/new",
+        data={
+            "name": "Tiny Price Item",
+            "category": "Food",
+            "description": "Test item",
+            "price": "0.001"
+        }
+    )
+
+    assert response.status_code == 200
+    assert b"Price must be at least $0.01" in response.data
+
