@@ -1,132 +1,247 @@
 # Café Calle Ocho – Ordering Management System
 
 **Course:** EGN475  
-**Assignment:** Week 1 – Assignment 2  
-**Project Option:** Option A  
-**Business:** Café Calle Ocho – Little Havana, Miami, Florida
+**Project:** Café Calle Ocho  
+**Project Option:** Option A – Café Ordering Management System  
+**Business:** Café Calle Ocho – Little Havana, Miami, Florida  
+**Live Application:** https://apipe05.pythonanywhere.com  
+**GitHub Repository:** https://github.com/Andress005/EGN475_W1A2_RinconAndres
 
 ## 1. Project Overview
 
-Café Calle Ocho is a small Cuban café located in Little Havana. This project focuses on developing a web-based ordering management system that makes it easier for customers to place orders and for kitchen employees to manage their preparation.
+Café Calle Ocho is a web-based ordering management system designed for a small Cuban café located in Little Havana, Miami. The application allows customers to browse a digital menu, register for an account, log in, and place food and drink orders.
 
-The application will provide a digital menu, an ordering system, and a kitchen dashboard where employees can track orders from the moment they are received until they are picked up.
+The system also provides authorized staff members with a kitchen dashboard where they can review incoming orders, update order statuses, and manage menu items.
+
+The project was developed using Flask, Python, SQLite, HTML, Jinja templates, and Pico CSS. It is deployed through PythonAnywhere and is accessible from desktop and mobile browsers.
 
 ## 2. Problem Statement
 
-Café Calle Ocho needs a better way to organize customer orders and coordinate the preparation process between customers and kitchen staff. A manual or disorganized ordering process can cause confusion, delays, and uncertainty about order status. Our prototype will allow customers to browse a digital menu and place orders while kitchen employees manage orders through a dashboard with clear status updates. The goal is to make ordering easier for customers and help employees handle daily orders more efficiently.
+Café Calle Ocho needs an organized way to manage customer orders and coordinate food preparation between customers and kitchen employees.
 
-## 3. Target Users (Personas)
+A manual ordering process can create confusion, delays, and uncertainty about order status. This application addresses those problems by providing a centralized system for ordering, tracking, and managing café operations.
 
-### Persona 1: Marta Rodriguez – Customer
+## 3. Target Users
 
-- **Role:** Regular café customer.
-- **Main Goals:** Browse the menu, place orders quickly, and know when orders are ready for pickup.
-- **Frustrations:** Waiting without knowing order status and having to ask employees for updates.
-- **Technology Comfort:** High. Regularly uses websites and mobile applications.
-- **Quote:** "I just want to order my coffee, know when it's ready, and pick it up without wasting time."
+### Customer – Marta Rodriguez
 
-### Persona 2: Carlos Martinez – Kitchen Employee
+- Browse available food and drinks.
+- Register and log in securely.
+- Place orders online.
+- Review order information and order history.
+- Check order progress.
 
-- **Role:** Kitchen employee responsible for preparing orders.
-- **Main Goals:** View incoming orders, understand customer requests, and update order statuses.
-- **Frustrations:** Managing multiple orders, receiving verbal instructions, and keeping track of orders during busy hours.
-- **Technology Comfort:** Moderate. Comfortable with basic computer applications and dashboards.
-- **Quote:** "When we have several orders coming in, I need everything organized so I can focus on preparing the food and drinks."
+### Kitchen Employee – Carlos Martinez
 
-## 4. Must-Have Features
+- Log in using a staff account.
+- View incoming customer orders.
+- Review order details and special instructions.
+- Update order statuses.
+- Manage menu items and availability.
 
-The initial prototype will include:
+## 4. Application Features
 
-1. **Digital Menu:** Customers can view available drinks and food items with descriptions and prices.
-2. **Order Placement:** Customers can select items and submit an order.
-3. **Order Confirmation:** Customers receive an on-screen confirmation with their order information.
-4. **Kitchen Order Board:** Employees can view incoming orders in an organized dashboard.
-5. **Order Status Management:** Employees can update orders through received, preparing, ready, and picked up.
-6. **Order History:** Previously placed orders can be reviewed.
-7. **Menu Administration:** Authorized staff can add, edit, and remove menu items.
+### Customer Features
 
-## 5. Out-of-Scope Features
+1. Customer registration and login.
+2. Password hashing for account security.
+3. Digital menu with descriptions and prices.
+4. Menu category navigation.
+5. Order placement and confirmation.
+6. Customer order history.
+7. Order status tracking.
 
-The following features are not included in the initial prototype:
+### Staff Features
 
-1. **Online Payments:** No payment processing through the application.
-2. **SMS and Email Notifications:** No automatic notifications when orders are ready.
-3. **Mobile Application:** The initial project will be a web application, not a dedicated iOS or Android app.
-4. **Loyalty Program:** No customer points, rewards, or membership system.
-5. **Delivery Services:** The application will focus on customer pickup.
-6. **Advanced Analytics:** No advanced financial reports or sales predictions.
+1. Staff authentication and role-based access.
+2. Kitchen dashboard displaying customer orders.
+3. Order status management.
+4. Menu administration.
+5. Ability to add, edit, and remove menu items.
+6. Menu availability management.
 
-## 6. Project Goals
+### Database Features
 
-The main goals of this project are:
+The application uses SQLite to store information persistently.
 
-- Make the ordering process easier for customers.
-- Improve communication between customers and kitchen staff.
-- Help employees organize and track incoming orders.
-- Reduce confusion during busy business hours.
-- Create a simple and user-friendly ordering management system.
+The database includes four main tables:
 
-## 7. Future Development
+- `users` – Customer and staff accounts.
+- `menu_items` – Food and drink information.
+- `orders` – Customer order records.
+- `order_items` – Individual items associated with each order.
 
-Future versions could include online payments, automatic order notifications, customer loyalty programs, and delivery options. These features may be considered after the initial prototype is completed and evaluated.
+Passwords are stored as password hashes rather than plain text.
 
-
-## 8. Week 3 – Flask Application Implementation
-
-For Week 3, the original HTML mockups were converted into a Flask web application using Python and Jinja templates.
-
-The application uses a shared base template to maintain consistent navigation and layout across the different pages.
-
-### Technologies Used
+## 5. Technologies Used
 
 - Python 3
 - Flask
+- SQLite
 - Jinja2
 - HTML5
+- CSS3
 - Pico CSS
+- Werkzeug password hashing
 - Git and GitHub
+- PyCharm
+- PythonAnywhere
+- Pytest
 
-### Project Structure
+## 6. Application Screenshots
 
-- `app.py` – Flask application and page routes.
-- `templates/` – HTML pages using Jinja templates.
-- `static/` – Static files such as CSS and images.
-- `mockup/` – Original HTML mockup pages.
-- `requirements.txt` – Python dependencies.
-- `.gitignore` – Files and folders excluded from Git.
+Add at least four screenshots demonstrating the completed application.
 
-### Application Pages
+Suggested screenshots:
 
-| Page | Route | Description |
+1. Homepage and navigation.
+2. Customer menu and ordering page.
+3. Customer order confirmation or order history.
+4. Staff kitchen dashboard.
+5. Staff menu administration.
+6. Application displayed on a mobile phone.
+
+Store the screenshots in a folder named `screenshots/` in the project repository.
+
+Example Markdown format:
+
+![Café Calle Ocho Homepage](screenshots/homepage.png)
+
+![Customer Menu](screenshots/customer-menu.png)
+
+![Order Confirmation](screenshots/order-confirmation.png)
+
+![Kitchen Dashboard](screenshots/kitchen-dashboard.png)
+
+![Menu Administration](screenshots/menu-administration.png)
+
+![Mobile Application](screenshots/mobile-view.png)
+
+## 7. Live Deployment
+
+The application is deployed using PythonAnywhere.
+
+**Live URL:** https://apipe05.pythonanywhere.com
+
+Deployment configuration:
+
+- Python version: 3.12
+- Framework: Flask
+- Web hosting: PythonAnywhere
+- Database: SQLite
+- Virtual environment: `egn475-venv`
+- Application entry point: `app.py`
+- WSGI entry point: `application`
+
+The application was tested using desktop browsers, mobile browsers, private/incognito browsing, and an external tester.
+
+**Note:** The free PythonAnywhere account has hosting limitations. The application may need to be reactivated after extended inactivity.
+
+## 8. Running the Application Locally
+
+### Requirements
+
+- Python 3
+- Git
+- pip
+
+### Step 1 – Clone the Repository
+
+```bash
+git clone https://github.com/Andress005/EGN475_W1A2_RinconAndres.git
+cd EGN475_W1A2_RinconAndres
+```
+
+### Step 2 – Create and Activate a Virtual Environment
+
+macOS/Linux:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+Windows:
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate
+```
+
+### Step 3 – Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### Step 4 – Configure Environment Variables
+
+Set a secret key and a staff password in your terminal. Use your own private values.
+
+macOS/Linux:
+
+```bash
+export SECRET_KEY="your-private-secret-key"
+export STAFF_PASSWORD="your-private-staff-password"
+```
+
+### Step 5 – Initialize the Database
+
+Create the instance directory if it does not exist:
+
+```bash
+mkdir -p instance
+```
+
+Create the database and load the schema:
+
+```bash
+sqlite3 instance/cafe.sqlite < schema.sql
+```
+
+Initialize the staff account:
+
+```bash
+flask --app app init-db
+```
+
+### Step 6 – Run the Application
+
+```bash
+flask --app app run --debug
+```
+
+Open the following address:
+
+http://127.0.0.1:5000
+
+### Step 7 – Run Automated Tests
+
+```bash
+python -m pytest
+```
+
+## 9. Demo Accounts
+
+The application supports two account roles.
+
+| Account | Username | Password |
 |---|---|---|
-| Home | `/` | Main welcome page |
-| Menu | `/menu` | Displays available food and drinks |
-| Menu Item | `/menu/<item_id>` | Displays individual menu item details |
-| Your Order | `/order/new` | Displays the customer's sample order |
-| Confirmation | `/confirmation` | Displays order confirmation |
-| Kitchen Board | `/kitchen` | Displays incoming kitchen orders |
-| Order History | `/orders` | Displays previous customer orders |
-| Menu Administration | `/menu-admin` | Displays menu items and availability controls |
+| Staff | `admin` | Use the staff demo password provided separately |
+| Customer | Create a customer account using the registration page | Use the password created during registration |
 
-### Running the Application
+**Important:** Demo passwords should be provided separately for grading and should never be committed to the public repository. Use dedicated test accounts and passwords rather than personal credentials.
 
-1. Open the project folder in PyCharm.
-2. Activate the virtual environment.
-3. Install the required dependencies:
+## 10. Testing
 
-   `pip install -r requirements.txt`
+The application was tested to verify its main functionality.
 
-4. Start the Flask development server:
+Testing included:
 
-   `flask --app app run --debug`
-
-5. Open the application in a browser:
-
-   `http://127.0.0.1:5000`
-
-### Current Prototype Limitations
-
-The application currently uses sample data stored in Python lists. Orders are not saved to a database, and menu availability controls do not update actual records.
-
-These features are planned for future development.
----
+- Customer registration and authentication.
+- Staff authentication.
+- Menu display and navigation.
+- Customer order placement.
+- Order confirmation and history.
+- Kitchen dashboard functionality.
+- Order status updates
